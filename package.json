@@ -1,9 +1,9 @@
 {
-  "name": "estudio-musical-movil",
+  "name": "p-di2-guillo-rider",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Estudio musical móvil con Claude API y ElevenLabs API",
+  "description": "Aplicación móvil de demostración para riders de P-di2-guilló",
   "scripts": {
     "dev": "vercel dev"
   }
