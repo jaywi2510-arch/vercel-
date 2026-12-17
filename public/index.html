@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0f14">
+  <meta name="description" content="Crea letras, genera voces y guarda tus ideas musicales desde el móvil.">
+  <title>Estudio Musical Móvil</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <h1>Estudio Móvil</h1>
+    <span class="badge">Claude + ElevenLabs</span>
+  </header>
+
+  <main>
+    <section id="tab-letras" class="tab active" aria-labelledby="heading-letras">
+      <h2 id="heading-letras" class="visually-hidden">Crear una letra</h2>
+      <label for="genero">Género / Ritmo</label>
+      <select id="genero">
+        <option value="Dembow">Dembow</option>
+        <option value="Hip Hop Urbano">Hip Hop Urbano</option>
+        <option value="Trap Romántico">Trap Romántico</option>
+        <option value="Perico Ripiao">Perico Ripiao</option>
+        <option value="Reggaetón">Reggaetón</option>
+      </select>
+
+      <label for="tono">Tono / Vibra</label>
+      <input type="text" id="tono" placeholder="Ej: Callejero, motivacional, romántico...">
+
+      <label for="tema">Tema o idea de la canción</label>
+      <textarea id="tema" rows="3" placeholder="Escribe de qué trata el tema..."></textarea>
+
+      <button id="btn-generar-letra" class="btn-primary" type="button">Generar Letra con Claude</button>
+      <p id="estado-letra" class="status" role="status" aria-live="polite"></p>
+
+      <div class="card">
+        <div class="card-header">
+          <label for="resultado-letra">Resultado</label>
+          <button id="btn-guardar-tema" class="btn-small" type="button">Guardar</button>
+        </div>
+        <textarea id="resultado-letra" rows="12" placeholder="Aquí aparecerá tu letra..."></textarea>
+      </div>
+    </section>
+
+    <section id="tab-voz" class="tab" aria-labelledby="heading-voz">
+      <h2 id="heading-voz">Cabina de voz</h2>
+      <label for="texto-voz">Texto para intro, tag o coro hablado</label>
+      <textarea id="texto-voz" rows="5" placeholder="Pega aquí la barra, intro o tag de productor..."></textarea>
+
+      <button id="btn-generar-voz" class="btn-primary" type="button">Generar Audio (ElevenLabs)</button>
+      <p id="estado-voz" class="status" role="status" aria-live="polite"></p>
+
+      <div class="card audio-card" id="audio-container" hidden>
+        <audio id="audio-player" controls></audio>
+        <a id="btn-descargar-audio" class="btn-secondary" download="voz-estudio.mp3">Descargar MP3</a>
+      </div>
+    </section>
+
+    <section id="tab-catalogo" class="tab" aria-labelledby="heading-catalogo">
+      <h2 id="heading-catalogo">Mis temas guardados</h2>
+      <div id="lista-catalogo"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <button class="nav-btn active" type="button" data-target="tab-letras" aria-current="page">Letras</button>
+    <button class="nav-btn" type="button" data-target="tab-voz">Cabina Voz</button>
+    <button class="nav-btn" type="button" data-target="tab-catalogo">Catálogo</button>
+  </nav>
+</body>
+</html>
