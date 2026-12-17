@@ -72,4 +72,100 @@ proyecto
   <script src="app.js"></script>
 </body>
 </html>
+// Navegación entre pestañas
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.target).classList.add('active');
+    if (btn.dataset.target === 'tab-catalogo') renderCatalogo();
+  });
+});
+
+// 1. Generar Letra con Claude
+document.getElementById('btn-generar-letra').addEventListener('click', async () => {
+  const btn = document.getElementById('btn-generar-letra');
+  const genero = document.getElementById('genero').value;
+  const tono = document.getElementById('tono').value || 'Directo y pegajoso';
+  const tema = document.getElementById('tema').value;
+
+  if (!tema.trim()) return alert('Escribe primero el tema o idea.');
+  btn.textContent = 'Escribiendo...';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch('/api/generar-letra', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tema, genero, tono })
+    });
+    const data = await res.json();
+    document.getElementById('resultado-letra').value = data.letra || data.error;
+  } catch (e) {
+    alert('Error al conectar con el servidor.');
+  } finally {
+    btn.textContent = 'Generar Letra con Claude';
+    btn.disabled = false;
+  }
+});
+
+// 2. Generar Voz con ElevenLabs
+document.getElementById('btn-generar-voz').addEventListener('click', async () => {
+  const btn = document.getElementById('btn-generar-voz');
+  const texto = document.getElementById('texto-voz').value;
+
+  if (!texto.trim()) return alert('Pega el texto que quieres convertir en voz.');
+  btn.textContent = 'Generando audio...';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch('/api/generar-voz', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ texto })
+    });
+
+    if (!res.ok) throw new Error('Falló la generación de audio');
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+
+    document.getElementById('audio-player').src = url;
+    document.getElementById('btn-descargar-audio').href = url;
+    document.getElementById('audio-container').style.display = 'block';
+  } catch (e) {
+    alert('No se pudo generar el audio. Revisa tu clave de ElevenLabs.');
+  } finally {
+    btn.textContent = 'Generar Audio (ElevenLabs)';
+    btn.disabled = false;
+  }
+});
+
+// 3. Guardar y ver Catálogo (en el navegador del móvil)
+document.getElementById('btn-guardar-tema').addEventListener('click', () => {
+  const letra = document.getElementById('resultado-letra').value;
+  const genero = document.getElementById('genero').value;
+  const tema = document.getElementById('tema').value || 'Sin título';
+  if (!letra.trim()) return alert('No hay letra para guardar.');
+
+  const guardados = JSON.parse(localStorage.getItem('mis_temas') || '[]');
+  guardados.unshift({ id: Date.now(), tema, genero, letra });
+  localStorage.setItem('mis_temas', JSON.stringify(guardados));
+  alert('Tema guardado en tu Catálogo.');
+});
+
+function renderCatalogo() {
+  const cont = document.getElementById('lista-catalogo');
+  const guardados = JSON.parse(localStorage.getItem('mis_temas') || '[]');
+  if (!guardados.length) {
+    cont.innerHTML = '<p style="color:#9ca3af;">Aún no tienes temas guardados.</p>';
+    return;
+  }
+  cont.innerHTML = guardados.map(t => `
+    <div class="tema-item">
+      <strong>${t.tema}</strong> <span class="badge">${t.genero}</span>
+      <pre style="white-space:pre-wrap; font-size:0.85rem; color:#d1d5db; margin-top:8px;">${t.letra.slice(0, 220)}...</pre>
+    </div>
+  `).join('');
+}
 
