@@ -169,3 +169,151 @@ function renderCatalogo() {
   `).join('');
 }
 
+* { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+body {
+  margin: 0;
+  background: #0d0f14;
+  color: #f3f4f6;
+  padding-bottom: 80px;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background: #161922;
+  border-bottom: 1px solid #262b38;
+}
+header h1 { margin: 0; font-size: 1.2rem; }
+.badge {
+  font-size: 0.7rem;
+  background: #7c3aed;
+  padding: 4px 8px;
+  border-radius: 99px;
+}
+main { padding: 16px; }
+.tab { display: none; }
+.tab.active { display: block; }
+label { display: block; font-size: 0.85rem; color: #9ca3af; margin: 12px 0 6px; }
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  background: #161922;
+  border: 1px solid #2c3242;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 1rem;
+}
+.btn-primary {
+  width: 100%;
+  margin-top: 14px;
+  padding: 14px;
+  background: #7c3aed;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.btn-secondary {
+  display: block;
+  text-align: center;
+  margin-top: 12px;
+  padding: 12px;
+  background: #10b981;
+  color: #0d0f14;
+  text-decoration: none;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.btn-small {
+  background: #2c3242;
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+}
+.card {
+  margin-top: 16px;
+  background: #161922;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #262b38;
+}
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.tema-item {
+  background: #161922;
+  padding: 12px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  border: 1px solid #262b38;
+}
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  background: #161922;
+  border-top: 1px solid #262b38;
+}
+.nav-btn {
+  flex: 1;
+  padding: 16px 8px;
+  background: transparent;
+  color: #9ca3af;
+  border: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.nav-btn.active { color: #a78bfa; border-top: 2px solid #7c3aed; }
+export default async function handler(req, res) {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Método no permitido' });
+  }
+
+  const { texto, voiceId } = req.body;
+  const apiKey = process.env.ELEVENLABS_API_KEY;
+  const selectedVoice = voiceId || process.env.ELEVENLABS_VOICE_ID || 'JBFqnCBsd6RMkjVDRZzb';
+
+  if (!apiKey) {
+    return res.status(500).json({ error: 'Falta ELEVENLABS_API_KEY en el servidor' });
+  }
+
+  try {
+    const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${selectedVoice}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'xi-api-key': apiKey
+      },
+      body: JSON.stringify({
+        text: texto,
+        model_id: 'eleven_multilingual_v2',
+        voice_settings: {
+          stability: 0.45,
+          similarity_boost: 0.75
+        }
+      })
+    });
+
+    if (!response.ok) {
+      const errText = await response.text();
+      return res.status(response.status).json({ error: errText });
+    }
+
+    const arrayBuffer = await response.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+
+    res.setHeader('Content-Type', 'audio/mpeg');
+    res.status(200).send(buffer);
+  } catch (error) {
+    res.status(500).json({ error: 'Error conectando con ElevenLabs', detalle: error.message });
+  }
+}
+
