@@ -1,0 +1,10 @@
+{
+  "name": "estudio-musical-movil",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Estudio musical móvil con Claude API y ElevenLabs API",
+  "scripts": {
+    "dev": "vercel dev"
+  }
+}
